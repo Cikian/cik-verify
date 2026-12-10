@@ -1,0 +1,226 @@
+name: build-and-release
+
+# 推送到 main / 提 PR 时只构建并产出可下载的 Actions Artifact；
+# 推送 v* 标签时额外创建 GitHub Release，把产物挂成可下载附件。
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  JAVA_VERSION: '17'
+  NODE_VERSION: '22'
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # 后端：captcha-server 可执行 jar + 三个 Maven 库 jar + 部署/SQL 包
+  # ---------------------------------------------------------------------------
+  backend:
+    name: backend (maven)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+          cache: maven
+
+      - name: Build with Maven
+        working-directory: backend
+        # 集成测试依赖本地 MySQL + Redis，CI 不启动中间件，因此跳过测试；
+        # 本机有 MySQL/Redis 时用 mvn test 跑完整测试套件。
+        run: >
+          mvn -B -ntp
+          -DskipTests
+          -Dgpg.skip=true
+          -Dmaven.javadoc.skip=true
+          -Dmaven.source.skip=true
+          clean package
+
+      - name: Collect jars
+        run: |
+          mkdir -p dist/backend
+          find backend -maxdepth 4 -path '*/target/*.jar' ! -name '*.jar.original' \
+            -exec cp -t dist/backend/ {} +
+          ls -lh dist/backend
+
+      - name: Package deploy bundle
+        run: |
+          mkdir -p bundle/db bundle/deploy
+          cp backend/services/captcha-server/src/main/resources/db/schema.sql bundle/db/
+          cp backend/services/captcha-server/src/main/resources/db/data.sql bundle/db/
+          cp backend/services/captcha-server/src/main/resources/db/migration-portal.sql bundle/db/
+          cp backend/services/captcha-server/src/main/resources/db/migration-resource-settings.sql bundle/db/
+          cp deploy/*.service deploy/*.conf deploy/*.example* bundle/deploy/ 2>/dev/null || true
+          cp README.md bundle/README.md
+          cd bundle && zip -qr ../dist/cik-verify-deploy-bundle.zip . && cd ..
+          ls -lh dist/cik-verify-deploy-bundle.zip
+
+      - name: Upload backend artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: cik-verify-backend
+          path: dist/**
+
+  # ---------------------------------------------------------------------------
+  # 前端 npm 包：@cikian/captcha-client、@cikian/captcha-web 的 tarball
+  # ---------------------------------------------------------------------------
+  frontend-packages:
+    name: frontend packages (npm tarball)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.10.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+          cache-dependency-path: frontend/packages/pnpm-lock.yaml
+
+      - name: Install
+        working-directory: frontend/packages
+        run: pnpm install --frozen-lockfile
+
+      - name: Build packages
+        working-directory: frontend/packages
+        run: pnpm -r build
+
+      - name: Pack tarballs
+        run: |
+          mkdir -p dist/npm
+          cd frontend/packages/captcha-client
+          pnpm pack --pack-destination "$GITHUB_WORKSPACE/dist/npm"
+          cd ../captcha-web
+          pnpm pack --pack-destination "$GITHUB_WORKSPACE/dist/npm"
+          ls -lh "$GITHUB_WORKSPACE/dist/npm"
+
+      - name: Upload npm artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: cik-verify-npm
+          path: dist/npm/*.tgz
+
+  # ---------------------------------------------------------------------------
+  # 前端应用：管理端 / 客户门户 静态站点压缩包
+  # ---------------------------------------------------------------------------
+  frontend-apps:
+    name: frontend app (${{ matrix.app }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [captcha-admin-ui, captcha-portal-ui]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/apps/${{ matrix.app }}/package-lock.json
+
+      - name: Install
+        working-directory: frontend/apps/${{ matrix.app }}
+        run: npm ci --no-audit --no-fund
+
+      - name: Build
+        working-directory: frontend/apps/${{ matrix.app }}
+        run: npm run build
+
+      - name: Package dist
+        run: |
+          mkdir -p dist
+          cd "frontend/apps/${{ matrix.app }}"
+          zip -qr "$GITHUB_WORKSPACE/dist/${{ matrix.app }}-dist.zip" dist
+          ls -lh "$GITHUB_WORKSPACE/dist/${{ matrix.app }}-dist.zip"
+
+      - name: Upload app artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: cik-verify-${{ matrix.app }}
+          path: dist/*.zip
+
+  # ---------------------------------------------------------------------------
+  # 只有打 v* 标签才发布 Release
+  # ---------------------------------------------------------------------------
+  release:
+    name: publish release
+    needs: [backend, frontend-packages, frontend-apps]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+          pattern: cik-verify-*
+          merge-multiple: true
+
+      - name: Checksums
+        run: |
+          cd dist
+          find . -maxdepth 1 -type f ! -name 'SHA256SUMS.txt' -printf '%f\n' \
+            | sort | xargs -r sha256sum > SHA256SUMS.txt
+          echo '--- artifacts ---'
+          ls -lh
+
+      - name: Create release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: CikVerify ${{ github.ref_name }}
+          draft: false
+          prerelease: false
+          files: dist/*
+          body: |
+            ## CikVerify ${{ github.ref_name }} 可下载产物
+
+            | 文件 | 说明 |
+            |---|---|
+            | `captcha-server-*.jar` | 服务端可执行 jar（JDK 17，业务 8088 / 管理 8089 / 门户 `/portal/v1`） |
+            | `captcha-*.jar` | 纯 Java 图片验证码库 |
+            | `captcha-springboot-starter-*.jar` | Spring Boot 自动装配 starter |
+            | `captcha-client-spring-boot-starter-*.jar` | 下游 Java SDK（HMAC + 一次性 ticket） |
+            | `cikian-captcha-web-*.tgz` | 浏览器封装 `@cikian/captcha-web` |
+            | `cikian-captcha-client-*.tgz` | Node SDK `@cikian/captcha-client` |
+            | `captcha-admin-ui-dist.zip` / `captcha-portal-ui-dist.zip` | 管理端 / 客户门户静态站点 |
+            | `cik-verify-deploy-bundle.zip` | 建表 SQL、systemd / Nginx / env 示例、README |
+            | `SHA256SUMS.txt` | 全部产物的 SHA-256 校验值 |
+
+            ### 快速试用服务端
+
+            ```bash
+            unzip cik-verify-deploy-bundle.zip
+            mysql -u root -p -e "CREATE DATABASE cik_captcha DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+            mysql -u root -p cik_captcha < db/schema.sql
+            mysql -u root -p cik_captcha < db/data.sql
+            # 按 deploy/env.example 注入数据库 / Redis / 管理端账号后启动
+            java -jar captcha-server-1.0.0.jar
+            ```
+
+            ### 前端包
+
+            ```bash
+            npm i ./cikian-captcha-web-1.0.0.tgz
+            npm i ./cikian-captcha-client-1.0.0.tgz
+            ```
+
+            校验：`sha256sum -c SHA256SUMS.txt`

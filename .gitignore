@@ -1,0 +1,46 @@
+target
+!.mvn/wrapper/maven-wrapper.jar
+
+### STS ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+### IntelliJ IDEA ###
+.idea
+*.iws
+*.iml
+*.ipr
+.mvn
+### NetBeans ###
+/nbproject/private/
+/build/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+
+.flattened-pom.xml
+**/.flattened-pom.xml
+
+### Node / 前端 ###
+node_modules/
+**/node_modules/
+**/dist/
+*.tsbuildinfo
+
+### 日志 / 本地状态 ###
+*.log
+apps-state.json
+
+### 本地环境变量（保留示例文件） ###
+.env
+**/.env
+!**/.env.example
+
+### 本地资源上传目录 ###
+data/

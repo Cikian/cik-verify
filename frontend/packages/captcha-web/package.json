@@ -1,0 +1,89 @@
+{
+  "name": "@cikian/captcha-web",
+  "version": "1.0.0",
+  "description": "CikVerify 浏览器封装：框架无关 createCaptcha()，支持原生 JS / Vue 2 / Vue 3 / Nuxt / React / Angular",
+  "license": "UNLICENSED",
+  "author": "Cikian",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./vue3": {
+      "import": {
+        "types": "./dist/vue3.d.ts",
+        "default": "./dist/vue3.js"
+      },
+      "require": {
+        "types": "./dist/vue3.d.cts",
+        "default": "./dist/vue3.cjs"
+      }
+    },
+    "./vue2": {
+      "import": {
+        "types": "./dist/vue2.d.ts",
+        "default": "./dist/vue2.js"
+      },
+      "require": {
+        "types": "./dist/vue2.d.cts",
+        "default": "./dist/vue2.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "tac",
+    "README.md"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "keywords": [
+    "captcha",
+    "cikian",
+    "vue",
+    "vue3",
+    "slider-captcha",
+    "browser"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "sync:tac": "node scripts/sync-tac.mjs",
+    "check:tac": "node scripts/check-tac.mjs",
+    "prepublishOnly": "node scripts/check-tac.mjs",
+    "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\""
+  },
+  "peerDependencies": {
+    "vue": "^2.7.0 || ^3.2.0"
+  },
+  "peerDependenciesMeta": {
+    "vue": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "jsdom": "^25.0.1",
+    "tsup": "^8.3.5",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8",
+    "vue": "^3.5.13"
+  }
+}

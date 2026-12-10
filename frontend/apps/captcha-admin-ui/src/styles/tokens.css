@@ -1,0 +1,172 @@
+/* =========================================================================
+   Captcha Admin — 设计令牌
+   来源：design-system/captcha-admin/MASTER.md（Glassmorphism / Fira Code+Fira Sans）
+   说明：MASTER 以深色为基准；本项目默认浅色主题（需求要求浅色必须做好），
+         深色主题保留 MASTER 原始色值，两套主题共用同一组语义令牌。
+   ========================================================================= */
+
+:root {
+  color-scheme: light;
+
+  /* ---- 品牌与语义色（MASTER 调色板，浅色主题做对比度适配） ---- */
+  --color-primary: #1e293b;
+  --color-primary-strong: #0f172a;
+  --color-on-primary: #ffffff;
+  --color-secondary: #334155;
+  --color-on-secondary: #ffffff;
+  --color-accent: #22c55e;
+  --color-accent-strong: #16a34a;
+  --color-on-accent: #0f172a;
+  --color-destructive: #dc2626;
+  --color-destructive-strong: #b91c1c;
+  --color-on-destructive: #ffffff;
+  --color-warning: #b45309;
+  --color-info: #1d4ed8;
+
+  /* ---- 表面 / 文本 ---- */
+  --color-background: #f1f5f9;
+  --color-background-elevated: #f8fafc;
+  --color-foreground: #0f172a;
+  --color-card: rgba(255, 255, 255, 0.78);
+  --color-card-solid: #ffffff;
+  --color-card-foreground: #0f172a;
+  --color-muted: rgba(226, 232, 240, 0.72);
+  --color-muted-solid: #eef2f7;
+  --color-muted-foreground: #475569;
+  --color-border: #cbd5e1;
+  --color-border-strong: #94a3b8;
+  /* 表单控件边界：保证非文本对比度 ≥ 3:1（#64748b vs #ffffff ≈ 4.7:1） */
+  --color-control-border: #64748b;
+  --color-ring: #0f172a;
+  --color-overlay: rgba(15, 23, 42, 0.48);
+
+  /* 状态色（文字 / 底色 / 边框） */
+  --status-up: #15803d;
+  --status-up-bg: rgba(34, 197, 94, 0.14);
+  --status-up-border: rgba(22, 163, 74, 0.42);
+  --status-down: #b91c1c;
+  --status-down-bg: rgba(239, 68, 68, 0.14);
+  --status-down-border: rgba(220, 38, 38, 0.4);
+  --status-warn: #b45309;
+  --status-warn-bg: rgba(245, 158, 11, 0.16);
+  --status-warn-border: rgba(180, 83, 9, 0.36);
+  --status-neutral: #475569;
+  --status-neutral-bg: rgba(148, 163, 184, 0.2);
+  --status-neutral-border: rgba(100, 116, 139, 0.36);
+
+  /* ---- 字体（Fira Sans / Fira Code 本地打包，无 CDN） ---- */
+  --font-sans: 'Fira Sans', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei',
+    'Source Han Sans SC', system-ui, -apple-system, sans-serif;
+  --font-display: 'Fira Code', 'Fira Sans', 'PingFang SC', 'Microsoft YaHei', monospace;
+  --font-mono: 'Fira Code', ui-monospace, SFMono-Regular, Consolas, monospace;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-base: 0.9375rem;
+  --text-lg: 1.0625rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 2rem;
+
+  /* ---- 间距（MASTER 4/8 节奏） ---- */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-2xl: 48px;
+  --space-3xl: 64px;
+
+  /* ---- 圆角 / 阴影 / 层级 ---- */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+  --shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.12);
+  --shadow-xl: 0 24px 56px rgba(15, 23, 42, 0.18);
+
+  /* ---- 图表 ---- */
+  --chart-bar-challenge: #22c55e;
+  --chart-bar-verify: #334155;
+  --chart-grid: rgba(100, 116, 139, 0.22);
+  --chart-axis-text: #475569;
+
+  --glass-blur: 14px;
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  --header-height: 64px;
+  --sidebar-width: 236px;
+
+  /* ---- 动效 ---- */
+  --ease-standard: cubic-bezier(0.2, 0, 0.2, 1);
+  --duration-fast: 150ms;
+  --duration-base: 200ms;
+  --duration-slow: 280ms;
+
+  /* ---- z-index 阶梯 ---- */
+  --z-header: 20;
+  --z-sidebar: 30;
+  --z-overlay: 60;
+  --z-dialog: 70;
+  --z-toast: 90;
+}
+
+/* ========================= 深色主题（MASTER 原始色值） ========================= */
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --color-primary: #f8fafc;
+  --color-primary-strong: #ffffff;
+  --color-on-primary: #0f172a;
+  --color-secondary: #334155;
+  --color-on-secondary: #f8fafc;
+  --color-accent: #22c55e;
+  --color-accent-strong: #4ade80;
+  --color-on-accent: #0f172a;
+  --color-destructive: #ef4444;
+  --color-destructive-strong: #f87171;
+  --color-on-destructive: #0f172a;
+  --color-warning: #fbbf24;
+  --color-info: #93c5fd;
+
+  --color-background: #0f172a;
+  --color-background-elevated: #131d33;
+  --color-foreground: #f8fafc;
+  --color-card: rgba(27, 35, 54, 0.72);
+  --color-card-solid: #1b2336;
+  --color-card-foreground: #f8fafc;
+  --color-muted: rgba(39, 47, 66, 0.78);
+  --color-muted-solid: #272f42;
+  --color-muted-foreground: #94a3b8;
+  --color-border: #475569;
+  --color-border-strong: #64748b;
+  --color-control-border: #94a3b8;
+  --color-ring: #f8fafc;
+  --color-overlay: rgba(0, 0, 0, 0.62);
+
+  --status-up: #4ade80;
+  --status-up-bg: rgba(34, 197, 94, 0.16);
+  --status-up-border: rgba(74, 222, 128, 0.4);
+  --status-down: #f87171;
+  --status-down-bg: rgba(239, 68, 68, 0.18);
+  --status-down-border: rgba(248, 113, 113, 0.42);
+  --status-warn: #fbbf24;
+  --status-warn-bg: rgba(251, 191, 36, 0.16);
+  --status-warn-border: rgba(251, 191, 36, 0.4);
+  --status-neutral: #94a3b8;
+  --status-neutral-bg: rgba(148, 163, 184, 0.16);
+  --status-neutral-border: rgba(148, 163, 184, 0.34);
+
+  --chart-bar-challenge: #22c55e;
+  --chart-bar-verify: #94a3b8;
+  --chart-grid: rgba(148, 163, 184, 0.18);
+  --chart-axis-text: #94a3b8;
+
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.32);
+  --shadow-lg: 0 12px 28px rgba(0, 0, 0, 0.4);
+  --shadow-xl: 0 24px 56px rgba(0, 0, 0, 0.5);
+}

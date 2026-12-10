@@ -1,0 +1,28 @@
+captcha:
+  local-cache-enabled: true
+  local-cache-size: 50
+  local-cache-wait-time: 3000
+  local-cache-period: 2000
+
+captcha-server:
+  admin:
+    enabled: ${CAPTCHA_ADMIN_ENABLED:false}
+    bind-address: ${CAPTCHA_ADMIN_BIND:127.0.0.1}
+
+server:
+  forward-headers-strategy: none
+  shutdown: graceful
+
+# 生产门户安全项：即使环境变量遗漏也强制开启；启动期 PortalPropertiesValidator 会再校验 HTTPS 场景
+portal:
+  origin-check: true
+  cookie-secure: true
+
+spring:
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+
+logging:
+  structured:
+    format:
+      console: ecs

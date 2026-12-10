@@ -1,0 +1,187 @@
+server:
+  port: ${SERVER_PORT:8088}
+  shutdown: graceful
+  tomcat:
+    max-threads: 64
+    connection-timeout: 5s
+  max-http-request-header-size: 16KB
+  error:
+    include-message: never
+    include-stacktrace: never
+    include-exception: false
+    whitelabel:
+      enabled: false
+
+spring:
+  application:
+    name: captcha-server
+  autoconfigure:
+    # cik-oss 的自动装配面向 Spring Boot 2；服务端手动构造 Upyun 客户端，避免版本冲突
+    exclude: cn.cikian.oss.autoconfigure.OssAutoConfiguration
+  servlet:
+    multipart:
+      # 单张背景图业务上限 5MB（服务层逐文件校验）；容器上限放宽到整批上限，
+      # 以便批量上传时单个超大文件返回“逐文件失败”而不是整包 500。
+      max-file-size: 50MB
+      max-request-size: 60MB
+  sql:
+    init:
+      # Windows 中文环境默认 GBK，必须显式指定 UTF-8，否则种子数据中文乱码
+      encoding: UTF-8
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:mysql://127.0.0.1:3306/cik_captcha?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true}
+    username: ${SPRING_DATASOURCE_USERNAME:cik_captcha}
+    password: ${SPRING_DATASOURCE_PASSWORD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 5000
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+
+  # 客户门户邮件：SMTP over SSL（465）。密码只允许通过环境变量注入。
+  mail:
+    host: ${MAIL_HOST:}
+    port: ${MAIL_PORT:465}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    protocol: smtps
+    default-encoding: UTF-8
+    properties:
+      mail.smtp.auth: true
+      mail.smtp.ssl.enable: true
+      mail.smtp.connectiontimeout: 5000
+      mail.smtp.timeout: 5000
+      mail.smtp.writetimeout: 5000
+
+# Redis：由内置 crydis 连接（不再依赖 spring-boot-starter-data-redis）。
+# ck.crydis.enable=true 时连接池由 crydis 自己的自动装配创建，验证码 starter 直接复用。
+ck:
+  crydis:
+    enable: true
+    host: ${REDIS_HOST:127.0.0.1}
+    port: ${REDIS_PORT:6379}
+    password: ${REDIS_PASSWORD:}
+    database: ${REDIS_DB:0}
+    timeout: 2000
+  # 线上验证码服务（门户注册/找回密码/风控登录使用；浏览器永远拿不到 appSecret）
+  # 线上应用身份由专用 appId/secret 提供；secret 生产必须用环境变量覆盖。
+  captcha:
+    enabled: ${PORTAL_CAPTCHA_ENABLED:true}
+    service-url: ${CAPTCHA_ONLINE_SERVICE_URL:https://cap.cikian.cn}
+    app-id: ${CAPTCHA_ONLINE_APP_ID:userclient_261019}
+    app-secret: ${CAPTCHA_ONLINE_APP_SECRET:}
+    timeout-millis: 3000
+    allow-insecure-http: false
+    endpoints:
+      challenge-path: /api/captcha/challenge
+      verify-path: /api/captcha/verify
+    # 复用服务端自己的 crydis 连接池（同一 Redis），多实例可共享 ticket
+    ticket-store: ${PORTAL_CAPTCHA_TICKET_STORE:redis}
+    ticket-ttl-seconds: 120
+    ticket-bind-ua: true
+    # 门户部署在 Nginx 后：由 Nginx 覆盖 X-Forwarded-For
+    trust-forwarded-for: ${PORTAL_CAPTCHA_TRUST_FORWARDED_FOR:true}
+
+captcha:
+  prefix: captcha:challenge
+  expire:
+    default: 120000
+    WORD_IMAGE_CLICK: 180000
+  init-default-resource: true
+  # WORD_IMAGE_CLICK 字体；服务端 reload 资源池后会重新注入
+  font-path:
+    - classpath:META-INF/cut-image/template/fonts/SIMSUN.TTC
+  local-cache-enabled: false
+  local-cache-size: 50
+  local-cache-wait-time: 3000
+  local-cache-period: 2000
+
+captcha-server:
+  timestamp-window-seconds: 300
+  nonce-ttl-seconds: 600
+  max-body-bytes: 262144
+  max-track-points: 2000
+  max-id-length: 128
+  max-apps: 1000
+  trusted-proxies: ${CAPTCHA_TRUSTED_PROXIES:}
+  resource-storage:
+    local-dir: ${CAPTCHA_RESOURCE_LOCAL_DIR:./data/resources}
+    max-upload-bytes: 5242880
+    # 上传后统一压缩/缩放：最大边 960x576，JPEG 质量 0.82
+    max-width: ${CAPTCHA_RESOURCE_MAX_WIDTH:960}
+    max-height: ${CAPTCHA_RESOURCE_MAX_HEIGHT:576}
+    jpeg-quality: ${CAPTCHA_RESOURCE_JPEG_QUALITY:0.82}
+  oss:
+    enabled: ${CK_OSS_ENABLED:false}
+    provider: ${CK_OSS_PROVIDER:UPYUN}
+    endpoint: ${CK_OSS_ENDPOINT:}
+    bucket: ${CK_OSS_BUCKET:}
+    access-key: ${CK_OSS_ACCESS_KEY:}
+    secret-key: ${CK_OSS_SECRET_KEY:}
+    url-prefix: ${CK_OSS_URL_PREFIX:}
+    object-dir-prefix: ${CK_OSS_OBJECT_DIR_PREFIX:ck-captcha}
+  admin:
+    enabled: ${CAPTCHA_ADMIN_ENABLED:false}
+    port: ${CAPTCHA_ADMIN_PORT:8089}
+    bind-address: ${CAPTCHA_ADMIN_BIND:127.0.0.1}
+    # 管理端页面登录使用用户名 + 密码（配置在环境变量中）
+    username: ${CAPTCHA_ADMIN_USERNAME:}
+    password: ${CAPTCHA_ADMIN_PASSWORD:}
+    session-ttl-hours: ${CAPTCHA_ADMIN_SESSION_TTL_HOURS:12}
+    login-max-attempts: ${CAPTCHA_ADMIN_LOGIN_MAX_ATTEMPTS:5}
+    login-lock-minutes: ${CAPTCHA_ADMIN_LOGIN_LOCK_MINUTES:15}
+    # 兼容旧部署/自动化脚本的静态 Token（管理端 UI 不再使用，可留空）
+    token: ${CAPTCHA_ADMIN_TOKEN:}
+    allowed-ips: ${CAPTCHA_ADMIN_ALLOWED_IPS:}
+    require-ip-allowlist: false
+
+# 客户门户
+portal:
+  default-plan-code: ${PORTAL_DEFAULT_PLAN_CODE:TRIAL}
+  registration-enabled: ${PORTAL_REGISTRATION_ENABLED:true}
+  session-ttl-hours: ${PORTAL_SESSION_TTL_HOURS:168}
+  public-base-url: ${PORTAL_PUBLIC_BASE_URL:http://127.0.0.1:5175}
+  allowed-origins: ${PORTAL_ALLOWED_ORIGINS:}
+  # 安全默认：https 公网地址下必须为 true；本地 .env 显式设为 false
+  origin-check: ${PORTAL_ORIGIN_CHECK:true}
+  cookie-name: ${PORTAL_COOKIE_NAME:ck_portal_session}
+  cookie-secure: ${PORTAL_COOKIE_SECURE:true}
+  app-id-prefix: ${PORTAL_APP_ID_PREFIX:ck}
+  app-name-max-length: 40
+  support-email: ${PORTAL_SUPPORT_EMAIL:support@cikian.cn}
+  login-captcha-after-failures: 3
+  login-max-failures: 5
+  login-lock-minutes: 15
+  audit-retention-days: 180
+  email-code:
+    ttl-seconds: 600
+    resend-seconds: 60
+    daily-limit-per-email: 10
+    daily-limit-per-ip: 20
+    max-attempts: 5
+    # 验证码 HMAC 密钥，至少 32 字符；生产必须由环境变量注入
+    secret: ${PORTAL_EMAIL_CODE_SECRET:}
+  mail:
+    from-name: ${PORTAL_MAIL_FROM_NAME:CikVerify}
+    from-address: ${PORTAL_MAIL_FROM_ADDRESS:}
+    reply-to: ${PORTAL_MAIL_REPLY_TO:}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+  health:
+    # SMTP 不在服务关键链路上：发信失败由门户 4110 表达，不应让 /actuator/health 变 DOWN
+    mail:
+      enabled: ${MAIL_HEALTH_ENABLED:false}
+
+logging:
+  level:
+    root: info
+    cn.cikian.captcha: info

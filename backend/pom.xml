@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <groupId>cn.cikian</groupId>
+    <artifactId>captcha-parent</artifactId>
+    <version>${revision}</version>
+    <packaging>pom</packaging>
+    <name>captcha-parent</name>
+    <description>行为验证码</description>
+    <url>https://www.cikian.cn</url>
+    <repositories>
+        <repository>
+            <id>CikianMaven</id>
+            <name>Cikian Maven Repository</name>
+            <url>https://mvnrep.cikian.cn/repository/public/</url>
+        </repository>
+    </repositories>
+    <modules>
+        <!-- 对外发布的 Maven 库（发布到 Cikian 私服） -->
+        <module>libraries/captcha</module>
+        <module>libraries/captcha-springboot-starter</module>
+        <module>libraries/captcha-client-spring-boot-starter</module>
+        <!-- 服务端：构建为可执行 jar，独立部署（不发布） -->
+        <module>services/captcha-server</module>
+        <!-- 演示工程：本地/线上演示，仅构建不发布 -->
+        <module>demos/captcha-demo</module>
+        <module>demos/captcha-showcase</module>
+    </modules>
+
+    <properties>
+        <revision>1.0.0</revision>
+        <java.version>1.8</java.version>
+        <!-- 服务端 / 客户端 SDK 使用的 Spring Boot 4 版本 -->
+        <spring-boot.version>4.1.0</spring-boot.version>
+        <!-- 内置 Redis 客户端：Jedis 已由 crydis 内部 shade，宿主项目可自行覆盖版本 -->
+        <crydis.version>0.2.6</crydis.version>
+        <!-- 打包跳过单元测试 -->
+        <skipTests>true</skipTests>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+
+        <skip.nexus>false</skip.nexus>
+        <!-- 发布到 Cikian 私服（Nexus） -->
+        <serverId>CikianMaven</serverId>
+        <deplay.id>CikianMaven</deplay.id>
+        <deplay.repository>https://mvnrep.cikian.cn/repository/public/</deplay.repository>
+        <deplay.snapshotRepository>https://mvnrep.cikian.cn/repository/public/</deplay.snapshotRepository>
+    </properties>
+
+    <scm>
+        <url>https://www.cikian.cn</url>
+    </scm>
+
+
+    <developers>
+        <developer>
+            <name>Cikian</name>
+            <organization>Cikian</organization>
+            <organizationUrl>https://www.cikian.cn</organizationUrl>
+        </developer>
+    </developers>
+
+
+    <distributionManagement>
+        <snapshotRepository>
+            <id>${serverId}</id>
+            <url>${deplay.snapshotRepository}</url>
+        </snapshotRepository>
+        <repository>
+            <id>${deplay.id}</id>
+            <url>${deplay.repository}</url>
+        </repository>
+    </distributionManagement>
+
+    <build>
+        <plugins>
+            <!-- 统一版本号管理 -->
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>flatten-maven-plugin</artifactId>
+                <version>1.2.7</version>
+                <configuration>
+                    <updatePomFile>true</updatePomFile>
+                    <flattenMode>resolveCiFriendliesOnly</flattenMode>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>flatten</id>
+                        <phase>process-resources</phase>
+                        <goals>
+                            <goal>flatten</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>flatten.clean</id>
+                        <phase>clean</phase>
+                        <goals>
+                            <goal>clean</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-javadoc-plugin</artifactId>
+                <version>2.9.1</version>
+                <configuration>
+                    <!-- 统一生成聚合文档，解决 mvn package 时控制台发出 javadoc 警告的问题 -->
+                    <aggregate>true</aggregate>
+                    <failOnError>false</failOnError>
+                    <detectLinks>false</detectLinks>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>attach-javadocs</id>
+                        <goals>
+                            <goal>jar</goal>
+                        </goals>
+                        <configuration>
+                            <additionalparam>-Xdoclint:none</additionalparam>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-source-plugin</artifactId>
+                <version>2.2.1</version>
+                <executions>
+                    <execution>
+                        <id>attach-sources</id>
+                        <goals>
+                            <goal>jar-no-fork</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-gpg-plugin</artifactId>
+                <version>1.5</version>
+                <executions>
+                    <execution>
+                        <id>sign-artifacts</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>sign</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-resources-plugin</artifactId>
+                <version>2.6</version>
+            </plugin>
+        </plugins>
+        <pluginManagement>
+            <plugins>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-compiler-plugin</artifactId>
+                    <version>3.13.0</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-surefire-plugin</artifactId>
+                    <version>3.2.5</version>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+    </build>
+
+</project>

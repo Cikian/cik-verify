@@ -1,0 +1,51 @@
+spring:
+  datasource:
+    # 集成测试库连接走环境变量，仓库内不保存任何数据库口令。
+    # 本地跑集成测试前请自行注入，例如 PowerShell：$env:TEST_DB_PASSWORD='<你的本地库口令>'
+    url: ${TEST_DB_URL:jdbc:mysql://127.0.0.1:3306/cik_captcha_test?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true}
+    username: ${TEST_DB_USERNAME:cik_captcha}
+    password: ${TEST_DB_PASSWORD:}
+  sql:
+    init:
+      mode: always
+      encoding: UTF-8
+      schema-locations: classpath:db/schema-test.sql
+      data-locations: classpath:db/data-test.sql
+# 集成测试使用 Redis database=15（与生产库隔离），连接由内置 crydis 建立
+ck:
+  crydis:
+    database: 15
+  # 客户门户：线上验证码代理与 ticket 存储只做本地内存实现，测试不访问 https://cap.cikian.cn
+  captcha:
+    enabled: true
+    service-url: https://cap.cikian.cn
+    app-id: userclient_261019
+    app-secret: test-portal-online-app-secret-0123456789abcdef
+    ticket-store: memory
+    ticket-bind-ua: true
+    trust-forwarded-for: false
+    timeout-millis: 1000
+
+captcha:
+  local-cache-enabled: false
+
+captcha-server:
+  resource-storage:
+    local-dir: ./target/test-resources
+  admin:
+    enabled: false
+
+# 测试环境不校验 SMTP：JavaMailSender 存在但 spring.mail.host 为空时 mail 健康检查为 DOWN，
+# 会让 /actuator/health 返回 503，导致与门户无关的既有 ApiIntegrationTest 失败
+management:
+  health:
+    mail:
+      enabled: false
+
+# 门户测试配置：关闭 Origin 校验与 Cookie Secure，验证码摘要使用测试密钥
+portal:
+  origin-check: false
+  cookie-secure: false
+  public-base-url: http://127.0.0.1:5175
+  email-code:
+    secret: test-portal-email-code-secret-0123456789abcdef

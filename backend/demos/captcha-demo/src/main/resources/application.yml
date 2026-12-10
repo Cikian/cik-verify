@@ -1,0 +1,49 @@
+server:
+  port: 8090
+  shutdown: graceful
+  error:
+    include-message: never
+    include-stacktrace: never
+    include-exception: false
+
+spring:
+  application:
+    name: captcha-demo
+  lifecycle:
+    timeout-per-shutdown-phase: 10s
+
+# 下游 Java SDK（captcha-client-spring-boot-starter）配置，前缀为 ck.captcha
+ck:
+  captcha:
+    enabled: true
+    # 验证码服务地址；默认本地 8088，可用环境变量 CAPTCHA_SERVICE_URL 覆盖（例如 http://127.0.0.1:18088）
+    service-url: ${CAPTCHA_SERVICE_URL:http://127.0.0.1:8088}
+    # 与 MySQL captcha_app 中的 demo-app 保持一致
+    app-id: demo-app
+    # 仅本地演示的默认 secret；真实环境务必用环境变量 CAPTCHA_APP_SECRET 注入
+    app-secret: ${CAPTCHA_APP_SECRET:dev-only-change-me-0123456789abcdef}
+    timeout-millis: 3000
+    # 本地回环 http 服务需显式允许，生产必须使用 https
+    allow-insecure-http: true
+    endpoints:
+      challenge-path: /api/captcha/challenge
+      verify-path: /api/captcha/verify
+    # 演示项目允许内存 ticket；生产必须使用 redis
+    ticket-store: memory
+    ticket-ttl-seconds: 120
+    ticket-bind-ua: true
+    trust-forwarded-for: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+
+logging:
+  level:
+    root: info
+    cn.cikian.captcha: info

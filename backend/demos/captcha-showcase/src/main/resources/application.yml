@@ -1,0 +1,46 @@
+server:
+  port: ${SERVER_PORT:8091}
+  shutdown: graceful
+  error:
+    include-message: never
+    include-stacktrace: never
+    include-exception: false
+
+spring:
+  application:
+    name: captcha-showcase
+  lifecycle:
+    timeout-per-shutdown-phase: 10s
+
+# 线上验证码服务：appId/appSecret 必须由环境变量注入，仓库内不保存任何可用 secret。
+# 想跑通示例页请到客户门户自助创建应用，然后：
+#   $env:CAPTCHA_APP_ID='<你的 appId>'; $env:CAPTCHA_APP_SECRET='<你的 appSecret>'
+ck:
+  captcha:
+    enabled: true
+    service-url: ${CAPTCHA_SERVICE_URL:https://cap.cikian.cn}
+    app-id: ${CAPTCHA_APP_ID:}
+    app-secret: ${CAPTCHA_APP_SECRET:}
+    timeout-millis: 3000
+    allow-insecure-http: false
+    endpoints:
+      challenge-path: /api/captcha/challenge
+      verify-path: /api/captcha/verify
+    ticket-store: memory
+    ticket-ttl-seconds: 120
+    ticket-bind-ua: true
+    trust-forwarded-for: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+
+logging:
+  level:
+    root: info
+    cn.cikian.captcha: info

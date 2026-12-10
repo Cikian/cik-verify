@@ -1,0 +1,7 @@
+packages:
+  - 'captcha-client'
+  - 'captcha-web'
+
+# pnpm 11 使用 allowBuilds 控制依赖的安装脚本（esbuild 需要生成平台二进制）。
+allowBuilds:
+  esbuild: true

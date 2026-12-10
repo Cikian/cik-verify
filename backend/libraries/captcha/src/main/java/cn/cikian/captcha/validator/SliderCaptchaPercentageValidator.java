@@ -1,0 +1,46 @@
+package cn.cikian.captcha.validator;
+
+/**
+ * <p>
+ * 滑动类验证码百分比校验器
+ * </p>
+ *
+ * @author Cikian
+ * @version 1.0
+ * @implNote
+ * @see <a href="https://www.cikian.cn">https://www.cikian.cn</a>
+ * @since 2026/7/20
+ */
+public interface SliderCaptchaPercentageValidator {
+
+    /**
+     * 计算滑块要背景图的百分比，基本校验
+     * 用于计算滑动类验证码的缺口位置
+     *
+     * @param pos    移动的位置
+     * @param maxPos 最大可移动的位置
+     * @return float
+     */
+    float calcPercentage(Number pos, Number maxPos);
+
+    /**
+     * 校验滑块百分比
+     * 用于校验滑动类验证码是否滑动到缺口
+     *
+     * @param newPercentage 用户滑动的百分比
+     * @param oriPercentage 正确的滑块百分比
+     * @return boolean
+     */
+    boolean checkPercentage(Float newPercentage, Float oriPercentage);
+
+    /**
+     * 校验滑块百分比
+     * 用于校验滑动类验证码是否滑动到缺口
+     *
+     * @param newPercentage 用户滑动的百分比
+     * @param oriPercentage 正确的滑块百分比
+     * @param tolerant      容错值
+     * @return boolean
+     */
+    boolean checkPercentage(Float newPercentage, Float oriPercentage, float tolerant);
+}

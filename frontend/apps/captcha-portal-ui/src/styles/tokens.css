@@ -1,0 +1,138 @@
+/* =========================================================================
+   CikVerify 客户门户 — 设计令牌
+   浅色现代 SaaS：品牌 #5b6cff / #7c5cff 渐变点缀、细边框卡片、柔和阴影、大留白。
+   营销页与登录后控制台共用同一套语义令牌，保证风格统一。
+   ========================================================================= */
+
+:root {
+  color-scheme: light;
+
+  /* ---- 品牌色阶 ---- */
+  --brand-50: #eef1ff;
+  --brand-100: #e1e6ff;
+  --brand-200: #c8d0ff;
+  --brand-300: #a5b0ff;
+  --brand-400: #7f8fff;
+  --brand-500: #5b6cff;
+  --brand-600: #4a58ef;
+  --brand-700: #3b46c7;
+  --brand-800: #303a9e;
+  --violet-400: #9a7cff;
+  --violet-500: #7c5cff;
+  --violet-600: #6a48f0;
+  --brand-gradient: linear-gradient(135deg, #5b6cff 0%, #7c5cff 100%);
+  --brand-gradient-soft: linear-gradient(135deg, rgba(91, 108, 255, 0.12) 0%, rgba(124, 92, 255, 0.12) 100%);
+  --brand-ring: rgba(91, 108, 255, 0.28);
+
+  /* ---- 文本 / 表面 ---- */
+  --color-text: #10142b;
+  --color-text-secondary: #3f4666;
+  --color-text-muted: #676f8f;
+  --color-text-subtle: #8b92ac;
+  --color-on-brand: #ffffff;
+  --color-bg: #f7f8fd;
+  --color-bg-soft: #f1f3fb;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f8f9fe;
+  --color-surface-sunken: #f2f4fb;
+  --color-border: #e5e8f3;
+  --color-border-strong: #cdd3e6;
+  --color-control-border: #a8b0c9;
+  --color-overlay: rgba(16, 20, 43, 0.48);
+  --color-ring: #5b6cff;
+
+  /* ---- 状态色 ---- */
+  --color-success: #15803d;
+  --color-success-strong: #166534;
+  --color-success-bg: rgba(34, 197, 94, 0.12);
+  --color-success-border: rgba(21, 128, 61, 0.32);
+  --color-danger: #c62828;
+  --color-danger-strong: #a01f1f;
+  --color-danger-bg: rgba(239, 68, 68, 0.1);
+  --color-danger-border: rgba(198, 40, 40, 0.32);
+  --color-warning: #a16207;
+  --color-warning-bg: rgba(245, 158, 11, 0.14);
+  --color-warning-border: rgba(161, 98, 7, 0.32);
+  --color-info: #3b46c7;
+  --color-info-bg: rgba(91, 108, 255, 0.1);
+  --color-info-border: rgba(91, 108, 255, 0.32);
+
+  /* ---- 字体（Fira Sans / Fira Code 本地打包，无 CDN） ---- */
+  --font-sans: 'Fira Sans', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei',
+    'Source Han Sans SC', system-ui, -apple-system, sans-serif;
+  --font-display: 'Fira Sans', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  --font-mono: 'Fira Code', ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-base: 0.9375rem;
+  --text-md: 1rem;
+  --text-lg: 1.0625rem;
+  --text-xl: 1.3125rem;
+  --text-2xl: 1.625rem;
+  --text-3xl: 2.125rem;
+  --text-4xl: 2.75rem;
+  --text-5xl: 3.5rem;
+
+  /* ---- 间距（4/8 节奏） ---- */
+  --space-2xs: 2px;
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-2xl: 48px;
+  --space-3xl: 64px;
+  --space-4xl: 96px;
+
+  /* ---- 圆角 ---- */
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-pill: 999px;
+
+  /* ---- 阴影（柔和、低对比） ---- */
+  --shadow-xs: 0 1px 2px rgba(16, 20, 43, 0.04);
+  --shadow-sm: 0 1px 3px rgba(16, 20, 43, 0.06), 0 1px 2px rgba(16, 20, 43, 0.04);
+  --shadow-md: 0 6px 16px rgba(16, 20, 43, 0.07), 0 1px 3px rgba(16, 20, 43, 0.04);
+  --shadow-lg: 0 16px 40px rgba(16, 20, 43, 0.09), 0 2px 6px rgba(16, 20, 43, 0.04);
+  --shadow-xl: 0 28px 64px rgba(16, 20, 43, 0.16);
+  --shadow-brand: 0 12px 28px rgba(91, 108, 255, 0.28);
+
+  /* ---- 图表 ---- */
+  --chart-challenge: #5b6cff;
+  --chart-verify: #9a7cff;
+  --chart-grid: rgba(103, 111, 143, 0.18);
+  --chart-axis: #676f8f;
+
+  /* ---- 布局 ---- */
+  --header-height: 68px;
+  --sidebar-width: 244px;
+  --container-max: 1200px;
+  --container-pad: 24px;
+
+  /* ---- 动效 ---- */
+  --ease-standard: cubic-bezier(0.2, 0, 0.2, 1);
+  --duration-fast: 150ms;
+  --duration-base: 200ms;
+  --duration-slow: 280ms;
+
+  /* ---- 层级 ---- */
+  --z-header: 20;
+  --z-sidebar: 30;
+  --z-scrim: 40;
+  --z-overlay: 60;
+  --z-dialog: 70;
+  --z-toast: 90;
+}
+
+@media (max-width: 767.98px) {
+  :root {
+    --container-pad: 16px;
+    --text-4xl: 2.125rem;
+    --text-5xl: 2.5rem;
+    --header-height: 60px;
+  }
+}

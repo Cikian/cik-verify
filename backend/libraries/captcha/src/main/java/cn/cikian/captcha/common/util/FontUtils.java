@@ -1,0 +1,38 @@
+package cn.cikian.captcha.common.util;
+
+import lombok.SneakyThrows;
+
+import java.util.Random;
+
+/**
+ * <p>
+ * 字体工具包
+ * </p>
+ *
+ * @author Cikian
+ * @version 1.0
+ * @implNote
+ * @see <a href="https://www.cikian.cn">https://www.cikian.cn</a>
+ * @since 2026/7/20
+ */
+public class FontUtils {
+
+    /**
+     * 获取随机文字
+     *
+     * @param random 随机数生成器
+     * @return String
+     */
+    @SneakyThrows
+    public static String getRandomChar(Random random) {
+        Integer heightPos, lowPos; // 定义高低位
+        heightPos = (176 + Math.abs(random.nextInt(39)));
+        lowPos = (161 + Math.abs(random.nextInt(93)));
+        byte[] bytes = new byte[2];
+        bytes[0] = heightPos.byteValue();
+        bytes[1] = lowPos.byteValue();
+        return new String(bytes, "GBK");
+    }
+
+
+}

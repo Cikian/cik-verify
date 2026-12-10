@@ -1,0 +1,40 @@
+[Unit]
+Description=Cikian Captcha Server
+Documentation=https://www.cikian.cn
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=captcha
+Group=captcha
+WorkingDirectory=/opt/captcha-server
+EnvironmentFile=/opt/captcha-server/env
+# 生产使用 prod profile：启用 application-prod.yml（JSON/ECS 日志、强制门户安全项），并跳过本地 .env
+Environment=SPRING_PROFILES_ACTIVE=prod
+ExecStart=/usr/lib/jvm/jdk-17/bin/java \
+  -XX:MaxRAMPercentage=70 \
+  -XX:+ExitOnOutOfMemoryError \
+  -XX:+HeapDumpOnOutOfMemoryError \
+  -XX:HeapDumpPath=/opt/captcha-server/logs \
+  -Dfile.encoding=UTF-8 \
+  -Duser.timezone=Asia/Shanghai \
+  -jar /opt/captcha-server/app.jar
+SuccessExitStatus=143
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=30
+LimitNOFILE=65535
+
+# 安全加固
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+ReadWritePaths=/opt/captcha-server/logs /opt/captcha-server/config /opt/captcha-server/data/resources
+
+[Install]
+WantedBy=multi-user.target

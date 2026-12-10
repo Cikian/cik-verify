@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CikVerify · 验证码类型演示</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><rect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%235b6cff%22/><text x=%2216%22 y=%2222%22 text-anchor=%22middle%22 font-size=%2218%22 fill=%22white%22 font-family=%22Arial%22>C</text></svg>">
+  <link rel="stylesheet" href="https://cdn.cap.cikian.cn/assets/tac/css/tac.css">
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --card: #ffffff;
+      --ink: #172033;
+      --muted: #68738a;
+      --line: #e5e9f2;
+      --brand: #5b6cff;
+      --brand-soft: #eef0ff;
+      --ok: #148a5b;
+      --ok-soft: #e8f7f0;
+      --err: #c24141;
+      --err-soft: #fdeeee;
+      --warn: #9a6b00;
+      --warn-soft: #fff7e0;
+      --shadow: 0 10px 35px rgba(23, 32, 51, .08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(800px 420px at 10% -10%, #e9ecff 0, transparent 60%),
+        radial-gradient(700px 380px at 100% 0, #e7f8f2 0, transparent 55%),
+        var(--bg);
+      font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      min-height: 100vh;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 20px 60px; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: .2px; }
+    .brand-mark {
+      width: 34px; height: 34px; border-radius: 10px;
+      display: grid; place-items: center; color: #fff;
+      background: linear-gradient(135deg, #5b6cff, #8f5bff);
+      box-shadow: 0 6px 18px rgba(91,108,255,.35);
+    }
+    .brand-sub { color: var(--muted); font-size: 12px; font-weight: 500; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      border: 1px solid var(--line); background: rgba(255,255,255,.75);
+      color: var(--muted); border-radius: 999px; padding: 7px 12px; font-size: 12px;
+    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 4px var(--ok-soft); }
+    .hero { margin-top: 38px; }
+    .hero h1 { font-size: clamp(28px, 5vw, 46px); line-height: 1.12; margin: 0 0 12px; letter-spacing: -.8px; }
+    .hero h1 span { color: var(--brand); }
+    .hero p { margin: 0; max-width: 760px; color: var(--muted); line-height: 1.8; font-size: 15px; }
+    .type-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-top: 26px; }
+    .type-card {
+      text-align: left; background: var(--card); border: 1px solid var(--line);
+      border-radius: 16px; padding: 16px; cursor: pointer; color: inherit;
+      transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease;
+      box-shadow: 0 2px 8px rgba(23,32,51,.03);
+    }
+    .type-card:hover { transform: translateY(-2px); border-color: #b8c1ff; box-shadow: var(--shadow); }
+    .type-card.selected { border-color: var(--brand); background: linear-gradient(180deg, #fff, var(--brand-soft)); box-shadow: 0 8px 26px rgba(91,108,255,.14); }
+    .type-card .icon { font-size: 22px; line-height: 1; }
+    .type-card strong { display: block; margin-top: 12px; font-size: 14px; }
+    .type-card small { display: block; color: var(--muted); margin-top: 7px; line-height: 1.55; font-size: 12px; }
+    .type-card .tag { display: inline-block; margin-top: 10px; color: var(--brand); background: var(--brand-soft); border-radius: 999px; padding: 3px 8px; font-size: 11px; }
+    .panel {
+      margin-top: 20px; background: var(--card); border: 1px solid var(--line);
+      border-radius: 20px; box-shadow: var(--shadow); overflow: hidden;
+    }
+    .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 20px; border-bottom: 1px solid var(--line); }
+    .panel-head h2 { margin: 0; font-size: 16px; }
+    .panel-body { padding: 20px; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); gap: 20px; }
+    .steps { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; padding: 0; list-style: none; }
+    .steps li { color: var(--muted); font-size: 12px; border: 1px dashed var(--line); border-radius: 999px; padding: 6px 10px; }
+    .steps li.active { color: var(--brand); border-color: #b9c2ff; background: var(--brand-soft); font-weight: 700; }
+    .steps li.done { color: var(--ok); border-color: #b7e4d1; background: var(--ok-soft); }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    button { font: inherit; cursor: pointer; }
+    .btn {
+      border: 1px solid var(--line); background: #fff; color: var(--ink);
+      border-radius: 11px; padding: 10px 16px; font-weight: 700; font-size: 14px;
+      transition: .15s ease;
+    }
+    .btn:hover { border-color: #b8c1ff; }
+    .btn.primary { border: 0; background: var(--brand); color: #fff; box-shadow: 0 8px 20px rgba(91,108,255,.28); }
+    .btn.primary:hover { filter: brightness(1.04); }
+    .btn:disabled { opacity: .55; cursor: not-allowed; }
+    .status { margin-top: 16px; padding: 12px 14px; border-radius: 12px; color: var(--muted); background: #f8f9fd; border: 1px solid var(--line); font-size: 13px; line-height: 1.7; }
+    .status.ok { color: var(--ok); background: var(--ok-soft); border-color: #b7e4d1; }
+    .status.err { color: var(--err); background: var(--err-soft); border-color: #f3caca; }
+    .status.warn { color: var(--warn); background: var(--warn-soft); border-color: #f0dfad; }
+    .meta { display: grid; gap: 10px; }
+    .meta-row { display: flex; justify-content: space-between; gap: 14px; padding: 10px 0; border-bottom: 1px dashed var(--line); font-size: 13px; }
+    .meta-row:last-child { border-bottom: 0; }
+    .meta-row span:first-child { color: var(--muted); }
+    .ticket {
+      margin-top: 14px; border: 1px solid #b7e4d1; background: var(--ok-soft);
+      border-radius: 13px; padding: 12px; display: none;
+    }
+    .ticket.show { display: block; }
+    .ticket-head { display: flex; justify-content: space-between; gap: 10px; align-items: center; font-size: 12px; color: var(--ok); font-weight: 800; }
+    .ticket code { display: block; margin-top: 8px; word-break: break-all; font-size: 12px; color: #145c3e; }
+    .log {
+      margin-top: 18px; background: #0f1626; color: #c9d4ea; border-radius: 18px;
+      padding: 16px 18px; min-height: 150px; max-height: 300px; overflow: auto;
+      box-shadow: var(--shadow);
+    }
+    .log h3 { margin: 0 0 10px; font-size: 12px; color: #7f8ea8; font-weight: 700; letter-spacing: .5px; }
+    .log ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 7px; font: 12px/1.6 ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .log li { display: flex; gap: 10px; }
+    .log .time { color: #687791; flex: 0 0 auto; }
+    .log .ok { color: #73d9a8; }
+    .log .err { color: #ff9d9d; }
+    .log .warn { color: #ffd27a; }
+    .overlay {
+      position: fixed; inset: 0; z-index: 9999; display: none;
+      align-items: center; justify-content: center; padding: 18px;
+      background: rgba(15,22,38,.56); backdrop-filter: blur(3px);
+    }
+    .overlay.active { display: flex; }
+    /* 验证码面板固定 340px 宽，卡片预留 420px：内容需在卡片内居中，
+       否则 flex 只居中卡片本身，面板会整体偏左 (420-340)/2 = 40px */
+    .overlay-card { position: relative; display: flex; justify-content: center; width: min(420px, 100%); }
+    /* 窄屏(<376px)时面板比卡片宽：让它不收缩，超宽部分左右对称溢出 */
+    #captcha-container { flex: 0 0 auto; min-height: 20px; }
+    .foot { margin-top: 22px; color: var(--muted); font-size: 12px; line-height: 1.7; }
+    @media (max-width: 900px) {
+      .type-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .panel-body { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 620px) {
+      .type-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .wrap { padding: 18px 14px 44px; }
+      .hero { margin-top: 26px; }
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="brand-mark">C</div>
+      <div>
+        <div>CikVerify</div>
+        <div class="brand-sub">多类型验证码 · 在线演示</div>
+      </div>
+    </div>
+    <div class="pill"><span class="dot"></span> 连接线上服务</div>
+  </header>
+
+  <section class="hero">
+    <h1>一次体验 <span>5 种验证码</span></h1>
+    <p>
+      选择一种验证码类型，完成真实的人机验证。验证通过后，后端会签发一次性 ticket，
+      页面再模拟提交业务接口；同一个 ticket 重复提交会失败。
+    </p>
+  </section>
+
+  <section class="type-grid" id="typeGrid" aria-label="验证码类型"></section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2 id="panelTitle">滑动拼图</h2>
+      <span class="pill" id="currentType">SLIDER</span>
+    </div>
+    <div class="panel-body">
+      <div>
+        <ul class="steps">
+          <li id="step1">① 选择类型</li>
+          <li id="step2">② 完成验证</li>
+          <li id="step3">③ 消费 ticket</li>
+        </ul>
+        <div class="actions">
+          <button class="btn primary" id="startBtn" type="button">开始验证</button>
+          <button class="btn" id="replayBtn" type="button" disabled>重放 ticket</button>
+          <button class="btn" id="clearBtn" type="button">清空日志</button>
+        </div>
+        <div class="status" id="status">选择上方任意类型，然后点击「开始验证」。</div>
+        <div class="ticket" id="ticketBox">
+          <div class="ticket-head">
+            <span>一次性 ticket</span>
+            <button class="btn" id="copyBtn" type="button" style="padding:5px 10px;font-size:12px">复制</button>
+          </div>
+          <code id="ticketValue"></code>
+        </div>
+      </div>
+      <div class="meta">
+        <div class="meta-row"><span>当前类型</span><strong id="metaType">SLIDER</strong></div>
+        <div class="meta-row"><span>验证方式</span><strong id="metaMode">拖动滑块</strong></div>
+        <div class="meta-row"><span>服务地址</span><strong>cap.cikian.cn</strong></div>
+        <div class="meta-row"><span>ticket</span><strong id="metaTicket">未获取</strong></div>
+        <div class="meta-row"><span>业务接口</span><strong id="metaResp">未调用</strong></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="log">
+    <h3>REQUEST LOG</h3>
+    <ul id="logList"></ul>
+  </section>
+
+  <div class="foot">
+    提示：验证码弹窗资源由官方 CDN 提供；本页面只通过同源接口与验证码服务通信。
+  </div>
+</div>
+
+<div class="overlay" id="overlay" aria-hidden="true">
+  <div class="overlay-card">
+    <div id="captcha-container"></div>
+  </div>
+</div>
+
+<script src="https://cdn.cap.cikian.cn/assets/tac/js/tac.min.js"></script>
+<script>
+  (function () {
+    'use strict';
+
+    var TYPES = [
+      { type: 'SLIDER', name: '滑动拼图', mode: '拖动滑块完成拼图', icon: '🧩', desc: '拖动滑块，将拼图缺口对齐' },
+      { type: 'ROTATE', name: '旋转验证', mode: '拖动滑块旋转图片', icon: '🔄', desc: '拖动滑块，把图片旋转到正确角度' },
+      { type: 'CONCAT', name: '滑动还原', mode: '拖动滑块还原图片', icon: '🖼️', desc: '拖动滑块，将打乱的图片还原' },
+      { type: 'WORD_IMAGE_CLICK', name: '文字点选', mode: '按顺序点击文字', icon: '🔤', desc: '按提示顺序点击图片中的文字' },
+      { type: 'POW', name: '工作量证明', mode: '自动完成计算验证', icon: '⚡', desc: '无需拖动，自动完成轻量计算' }
+    ];
+
+    var els = {
+      typeGrid: document.getElementById('typeGrid'),
+      panelTitle: document.getElementById('panelTitle'),
+      currentType: document.getElementById('currentType'),
+      startBtn: document.getElementById('startBtn'),
+      replayBtn: document.getElementById('replayBtn'),
+      clearBtn: document.getElementById('clearBtn'),
+      status: document.getElementById('status'),
+      ticketBox: document.getElementById('ticketBox'),
+      ticketValue: document.getElementById('ticketValue'),
+      copyBtn: document.getElementById('copyBtn'),
+      metaType: document.getElementById('metaType'),
+      metaMode: document.getElementById('metaMode'),
+      metaTicket: document.getElementById('metaTicket'),
+      metaResp: document.getElementById('metaResp'),
+      step1: document.getElementById('step1'),
+      step2: document.getElementById('step2'),
+      step3: document.getElementById('step3'),
+      overlay: document.getElementById('overlay'),
+      container: document.getElementById('captcha-container'),
+      logList: document.getElementById('logList')
+    };
+
+    var state = {
+      type: 'SLIDER',
+      tac: null,
+      ticket: '',
+      open: false
+    };
+
+    function typeMeta(type) {
+      return TYPES.filter(function (item) { return item.type === type; })[0] || TYPES[0];
+    }
+
+    function renderTypes() {
+      els.typeGrid.innerHTML = '';
+      TYPES.forEach(function (item) {
+        var card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'type-card' + (item.type === state.type ? ' selected' : '');
+        card.setAttribute('data-type', item.type);
+        card.setAttribute('aria-pressed', item.type === state.type ? 'true' : 'false');
+        card.innerHTML =
+          '<div class="icon">' + item.icon + '</div>' +
+          '<strong>' + item.name + '</strong>' +
+          '<small>' + item.desc + '</small>' +
+          '<span class="tag">' + item.type + '</span>';
+        card.addEventListener('click', function () {
+          if (state.open) { return; }
+          state.type = item.type;
+          renderTypes();
+          updateTypePanel();
+          setStatus('已选择「' + item.name + '」，点击「开始验证」。', '');
+          resetSteps();
+          els.step1.className = 'done';
+        });
+        els.typeGrid.appendChild(card);
+      });
+    }
+
+    function updateTypePanel() {
+      var meta = typeMeta(state.type);
+      els.panelTitle.textContent = meta.name;
+      els.currentType.textContent = meta.type;
+      els.metaType.textContent = meta.type;
+      els.metaMode.textContent = meta.mode;
+    }
+
+    function resetSteps() {
+      els.step1.className = '';
+      els.step2.className = '';
+      els.step3.className = '';
+    }
+
+    function setStatus(text, kind) {
+      els.status.className = 'status' + (kind ? ' ' + kind : '');
+      els.status.textContent = text;
+    }
+
+    function timestamp() {
+      var d = new Date();
+      function p(n) { return String(n).padStart(2, '0'); }
+      return p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+    }
+
+    function log(text, kind) {
+      var li = document.createElement('li');
+      var time = document.createElement('span');
+      time.className = 'time';
+      time.textContent = timestamp();
+      var msg = document.createElement('span');
+      if (kind) { msg.className = kind; }
+      msg.textContent = text;
+      li.appendChild(time);
+      li.appendChild(msg);
+      els.logList.appendChild(li);
+      while (els.logList.children.length > 80) {
+        els.logList.removeChild(els.logList.firstChild);
+      }
+      els.logList.parentElement.scrollTop = els.logList.parentElement.scrollHeight;
+    }
+
+    function setOverlay(open) {
+      state.open = open;
+      els.overlay.classList.toggle('active', open);
+      els.overlay.setAttribute('aria-hidden', open ? 'false' : 'true');
+      els.startBtn.disabled = open;
+      els.startBtn.textContent = open ? '请完成验证…' : '开始验证';
+    }
+
+    function destroyTac() {
+      if (!state.tac) { return; }
+      try {
+        if (typeof state.tac.destroyWindow === 'function') {
+          state.tac.destroyWindow();
+        } else if (typeof state.tac.destroy === 'function') {
+          state.tac.destroy();
+        }
+      } catch (e) {
+        log('清理验证码窗口失败：' + e.message, 'warn');
+      }
+      state.tac = null;
+    }
+
+    function closeCaptcha() {
+      destroyTac();
+      setOverlay(false);
+    }
+
+    function showTicket(ticket) {
+      state.ticket = ticket;
+      els.ticketValue.textContent = ticket;
+      els.ticketBox.classList.add('show');
+      els.metaTicket.textContent = ticket.length + ' 字符';
+    }
+
+    function resetResult() {
+      state.ticket = '';
+      els.ticketBox.classList.remove('show');
+      els.ticketValue.textContent = '';
+      els.metaTicket.textContent = '未获取';
+      els.metaResp.textContent = '未调用';
+      els.replayBtn.disabled = true;
+    }
+
+    function buildConfig() {
+      return {
+        bindEl: '#captcha-container',
+        requestCaptchaDataUrl: '/api/captcha/challenge',
+        validCaptchaUrl: '/api/captcha/verify',
+
+        validSuccess: function (res, captcha, tac) {
+          var code = res && res.code !== undefined ? res.code : '-';
+          log('验证通过（code=' + code + '）', 'ok');
+          els.step2.className = 'done';
+          var ticket = res && res.data && res.data.ticket ? String(res.data.ticket) : '';
+          closeCaptcha();
+          if (!ticket) {
+            setStatus('验证通过，但响应缺少 data.ticket；请确认后端使用接入 SDK。', 'err');
+            log('缺少 data.ticket', 'err');
+            return;
+          }
+          showTicket(ticket);
+          setStatus('验证通过，已获取一次性 ticket，正在提交业务接口…', 'ok');
+          sendTicket(ticket, false);
+        },
+
+        validFail: function (res, captcha, tac) {
+          var code = res && res.code !== undefined ? res.code : '-';
+          var msg = res && res.msg ? res.msg : '验证未通过';
+          log('验证失败（code=' + code + '，' + msg + '），自动刷新', 'err');
+          setStatus('验证失败：' + msg + '。请重试。', 'err');
+          els.step2.className = 'active';
+          try { tac.reloadCaptcha(); } catch (e) { log('刷新失败：' + e.message, 'err'); }
+        },
+
+        btnRefreshFun: function (el, tac) {
+          log('用户点击刷新，重新拉取验证码');
+          try { tac.reloadCaptcha(); } catch (e) { log('刷新失败：' + e.message, 'err'); }
+        },
+
+        btnCloseFun: function () {
+          log('用户关闭验证码窗口', 'warn');
+          closeCaptcha();
+          setStatus('已取消，可重新开始。', 'warn');
+          resetSteps();
+          els.step1.className = 'done';
+        }
+      };
+    }
+
+    function openCaptcha() {
+      if (state.open) { return; }
+      resetResult();
+      resetSteps();
+      els.step1.className = 'done';
+      els.step2.className = 'active';
+      els.metaResp.textContent = '未调用';
+
+      if (!window.TAC) {
+        setStatus('验证码脚本未加载，请检查 CDN 与网络。', 'err');
+        log('window.TAC 不存在，CDN 加载失败', 'err');
+        return;
+      }
+
+      var meta = typeMeta(state.type);
+      setStatus('正在加载「' + meta.name + '」验证码…', '');
+      log('打开验证码 type=' + state.type);
+
+      try {
+        destroyTac();
+        state.tac = new window.TAC(buildConfig(), {
+          logoUrl: null,
+          moveTrackMaskBgColor: '#5b6cff',
+          moveTrackMaskBorderColor: '#4a5af5'
+        });
+        state.tac.config.addRequestChain({
+          preRequest: function (kind, param) {
+            if (kind === 'requestCaptchaData') {
+              if (!param.data || typeof param.data !== 'object') { param.data = {}; }
+              param.data.type = state.type;
+            }
+            return true;
+          }
+        });
+
+        // 检查 TAC 内部 challenge 的业务码，服务端资源缺失时给出明确提示
+        var baseRequest = state.tac.config.requestCaptchaData.bind(state.tac.config);
+        state.tac.config.requestCaptchaData = function () {
+          return Promise.resolve(baseRequest()).then(function (res) {
+            if (res && typeof res.code === 'number' && res.code !== 200) {
+              var msg = res.msg || '验证码生成失败';
+              setStatus('该类型暂不可用：' + msg, 'err');
+              log('challenge 失败 code=' + res.code + '：' + msg, 'err');
+            } else {
+              setStatus('验证码已加载，请完成验证。', '');
+            }
+            return res;
+          });
+        };
+
+        state.tac.init();
+        setOverlay(true);
+      } catch (e) {
+        destroyTac();
+        setOverlay(false);
+        setStatus('验证码初始化失败：' + e.message, 'err');
+        log('初始化失败：' + e.message, 'err');
+      }
+    }
+
+    async function sendTicket(ticket, replay) {
+      els.step3.className = 'active';
+      els.metaResp.textContent = '请求中…';
+      log((replay ? '重放 ticket' : '提交 ticket') + ' → POST /api/demo/send-code');
+      try {
+        var res = await fetch('/api/demo/send-code', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ticket: ticket })
+        });
+        var data = await res.json().catch(function () { return {}; });
+        var ok = res.status === 200 && data.code === 200;
+        els.metaResp.textContent = ok ? '成功' : ('失败 code=' + (data.code || res.status));
+        if (ok) {
+          els.step3.className = 'done';
+          setStatus('业务调用成功：' + (data.msg || '验证码已发送（演示）'), 'ok');
+          log('业务调用成功：' + (data.msg || 'ok'), 'ok');
+          els.replayBtn.disabled = false;
+        } else {
+          setStatus('业务调用失败：' + (data.msg || ('HTTP ' + res.status)), 'err');
+          log('业务调用失败：' + (data.msg || ('HTTP ' + res.status)), 'err');
+          els.replayBtn.disabled = false;
+        }
+      } catch (e) {
+        els.metaResp.textContent = '异常';
+        setStatus('业务接口请求异常：' + e.message, 'err');
+        log('业务接口异常：' + e.message, 'err');
+        els.replayBtn.disabled = false;
+      }
+    }
+
+    els.startBtn.addEventListener('click', openCaptcha);
+    els.replayBtn.addEventListener('click', function () {
+      if (state.ticket) { sendTicket(state.ticket, true); }
+    });
+    els.clearBtn.addEventListener('click', function () {
+      els.logList.innerHTML = '';
+      log('日志已清空');
+    });
+    els.copyBtn.addEventListener('click', async function () {
+      if (!state.ticket) { return; }
+      try {
+        await navigator.clipboard.writeText(state.ticket);
+        log('ticket 已复制到剪贴板', 'ok');
+      } catch (e) {
+        log('复制失败，请手动选择 ticket 文本', 'warn');
+      }
+    });
+
+    renderTypes();
+    updateTypePanel();
+    log('页面初始化完成，服务地址 cap.cikian.cn');
+  })();
+</script>
+</body>
+</html>

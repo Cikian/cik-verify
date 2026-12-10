@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  复制到 ~/.m2/settings.xml，替换用户名/密码。
+  id 必须与 pom.xml 中 distributionManagement/repository 的 id 一致：CikianMaven。
+-->
+<settings xmlns="http://maven.apache.org/SETTINGS/1.0.0"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:schemaLocation="http://maven.apache.org/SETTINGS/1.0.0 https://maven.apache.org/xsd/settings-1.0.0.xsd">
+    <servers>
+        <server>
+            <id>CikianMaven</id>
+            <username>你的 Nexus 用户名</username>
+            <password>你的 Nexus 密码或部署 Token</password>
+        </server>
+    </servers>
+</settings>

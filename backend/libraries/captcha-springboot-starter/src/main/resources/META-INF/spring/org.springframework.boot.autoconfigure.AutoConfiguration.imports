@@ -1,0 +1,3 @@
+cn.cikian.captcha.spring.crydis.CrydisRedisAutoConfiguration
+cn.cikian.captcha.spring.autoconfiguration.CacheStoreAutoConfiguration
+cn.cikian.captcha.spring.autoconfiguration.ImageCaptchaAutoConfiguration
