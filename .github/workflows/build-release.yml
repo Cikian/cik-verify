@@ -195,14 +195,17 @@ jobs:
 
             | 文件 | 说明 |
             |---|---|
-            | `captcha-server-*.jar` | 服务端可执行 jar（JDK 17，业务 8088 / 管理 8089 / 门户 `/portal/v1`） |
-            | `captcha-*.jar` | 纯 Java 图片验证码库 |
-            | `captcha-springboot-starter-*.jar` | Spring Boot 自动装配 starter |
-            | `captcha-client-spring-boot-starter-*.jar` | 下游 Java SDK（HMAC + 一次性 ticket） |
-            | `cikian-captcha-web-*.tgz` | 浏览器封装 `@cikian/captcha-web` |
-            | `cikian-captcha-client-*.tgz` | Node SDK `@cikian/captcha-client` |
-            | `captcha-admin-ui-dist.zip` / `captcha-portal-ui-dist.zip` | 管理端 / 客户门户静态站点 |
-            | `cik-verify-deploy-bundle.zip` | 建表 SQL、systemd / Nginx / env 示例、README |
+            | `captcha-server-1.0.0.jar` | 服务端可执行 jar（JDK 17）：业务 8088 / 管理 8089 / 门户 `/portal/v1` |
+            | `captcha-1.0.0.jar` | 纯 Java 图片验证码库（Java 8 字节码，无需部署服务端） |
+            | `captcha-springboot-starter-1.0.0.jar` | Spring Boot 自动装配 starter（Redis 走内置 crydis） |
+            | `captcha-client-spring-boot-starter-1.0.0.jar` | 下游 Java SDK：HMAC 签名 + 一次性 ticket |
+            | `captcha-demo-1.0.0.jar` | 本地演示（8090）：五种验证类型 → ticket → 业务消费全流程 |
+            | `captcha-showcase-1.0.0.jar` | 线上演示（8091）：对 cap.cikian.cn 的五种类型示例页 |
+            | `*-sources.jar` | 各模块源码包 |
+            | `cikian-captcha-web-1.0.0.tgz` | 浏览器封装 `@cikian/captcha-web`（原生 JS / Vue 2 / Vue 3 / Nuxt） |
+            | `cikian-captcha-client-1.0.0.tgz` | Node SDK `@cikian/captcha-client`（HMAC / ticket / h3 / Express） |
+            | `captcha-admin-ui-dist.zip` / `captcha-portal-ui-dist.zip` | 管理端 / 客户门户静态站点，解压即部署 |
+            | `cik-verify-deploy-bundle.zip` | 建表与升级 SQL、systemd / Nginx / env 示例、README |
             | `SHA256SUMS.txt` | 全部产物的 SHA-256 校验值 |
 
             ### 快速试用服务端
@@ -212,15 +215,19 @@ jobs:
             mysql -u root -p -e "CREATE DATABASE cik_captcha DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
             mysql -u root -p cik_captcha < db/schema.sql
             mysql -u root -p cik_captcha < db/data.sql
-            # 按 deploy/env.example 注入数据库 / Redis / 管理端账号后启动
+            # 按 deploy/env.example 注入数据库 / Redis / 管理端账号
+            # 门户功能另需 MAIL_*、CAPTCHA_ONLINE_APP_ID/SECRET、PORTAL_EMAIL_CODE_SECRET
             java -jar captcha-server-1.0.0.jar
             ```
 
-            ### 前端包
+            ### 前端 / Node 包
 
             ```bash
             npm i ./cikian-captcha-web-1.0.0.tgz
             npm i ./cikian-captcha-client-1.0.0.tgz
             ```
 
-            校验：`sha256sum -c SHA256SUMS.txt`
+            > `captcha-demo` / `captcha-showcase` 的 appId / appSecret 必须自行注入
+            > （`CAPTCHA_APP_ID`、`CAPTCHA_APP_SECRET`）；仓库与产物中不含任何可用凭据。
+
+            校验产物完整性：`sha256sum -c SHA256SUMS.txt`
