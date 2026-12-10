@@ -52,10 +52,12 @@ jobs:
 
       - name: Collect jars
         run: |
-          mkdir -p dist/backend
+          # 产物统一平铺在 dist/ 下：upload/download-artifact 会保留相对路径，
+          # 一旦出现子目录，Release 的 dist/* 就匹配不到（踩过这个坑）。
+          mkdir -p dist
           find backend -maxdepth 4 -path '*/target/*.jar' ! -name '*.jar.original' \
-            -exec cp -t dist/backend/ {} +
-          ls -lh dist/backend
+            -exec cp -t dist/ {} +
+          ls -lh dist
 
       - name: Package deploy bundle
         run: |
@@ -178,10 +180,10 @@ jobs:
       - name: Checksums
         run: |
           cd dist
-          find . -maxdepth 1 -type f ! -name 'SHA256SUMS.txt' -printf '%f\n' \
+          find . -type f ! -name 'SHA256SUMS.txt' -printf '%P\n' \
             | sort | xargs -r sha256sum > SHA256SUMS.txt
           echo '--- artifacts ---'
-          ls -lh
+          find . -type f -printf '%P  %s bytes\n' | sort
 
       - name: Create release
         uses: softprops/action-gh-release@v3
@@ -189,7 +191,11 @@ jobs:
           name: CikVerify ${{ github.ref_name }}
           draft: false
           prerelease: false
-          files: dist/*
+          files: |
+            dist/**/*.jar
+            dist/**/*.tgz
+            dist/**/*.zip
+            dist/SHA256SUMS.txt
           body: |
             ## CikVerify ${{ github.ref_name }} 可下载产物
 
